@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Project  - Feedback System</title>
+</head>
+<body>
+
+<h2>Project : Feedback Collection and Analysis System</h2>
+
+<button onclick="showStudent()">Student Login</button>
+<button onclick="showFaculty()">Faculty Login</button>
+<button onclick="showAdmin()">Admin Login</button>
+
+<hr>
+
+<div id="content"></div>
+
+<script>
+    // Store feedback (like ArrayList in Java)
+    let feedbackList = [];
+
+    function showStudent() {
+        document.getElementById("content").innerHTML = `
+            <h3>Student Module</h3>
+            Name: <input type="text" id="name"><br><br>
+            Subject: <input type="text" id="subject"><br><br>
+            Rating (1-5): <input type="number" id="rating" min="1" max="5"><br><br>
+            <button onclick="submitFeedback()">Submit</button>
+        `;
+    }
+
+    function submitFeedback() {
+        let name = document.getElementById("name").value;
+        let subject = document.getElementById("subject").value;
+        let rating = document.getElementById("rating").value;
+
+        feedbackList.push({
+            name: name,
+            subject: subject,
+            rating: Number(rating)
+        });
+
+        document.getElementById("content").innerHTML =
+            `<p>Thank you ${name}! Feedback for ${subject} recorded.</p>`;
+    }
+
+    function showFaculty() {
+        let output = "<h3>Faculty Module</h3>";
+
+        if (feedbackList.length === 0) {
+            output += "No feedback submitted yet.";
+        } else {
+            feedbackList.forEach(fb => {
+                output += `Student: ${fb.name}, Subject: ${fb.subject}, Rating: ${fb.rating}<br>`;
+            });
+        }
+
+        document.getElementById("content").innerHTML = output;
+    }
+
+    function showAdmin() {
+        let subjects = {};
+        feedbackList.forEach(fb => {
+            if (!subjects[fb.subject]) {
+                subjects[fb.subject] = { total: 0, count: 0 };
+            }
+            subjects[fb.subject].total += fb.rating;
+            subjects[fb.subject].count++;
+        });
+
+        let output = "<h3>Admin Module (Average Ratings)</h3>";
+
+        for (let sub in subjects) {
+            let avg = subjects[sub].total / subjects[sub].count;
+            output += `Subject: ${sub}, Average Rating: ${avg}<br>`;
+        }
+
+        if (feedbackList.length === 0) {
+            output += "No feedback to analyze.";
+        }
+
+        document.getElementById("content").innerHTML = output;
+    }
+</script>
+
+</body>
+</html>
